@@ -18,6 +18,7 @@ const createEventSchema = z.object({
   pixReceiverName: z.string().optional(),
   minPayingAge: z.coerce.number().min(0).default(12),
   enableBbq: z.boolean().default(true),
+  eventType: z.enum(["CHURRASCO", "ESPORTIVO", "OUTRO"]).default("CHURRASCO"),
   creationMode: z.enum(["QUICK", "DETAILED"]).default("DETAILED"),
   estimatedAttendees: z.coerce.number().min(1).optional().nullable(),
   estimatedPayingAttendees: z.coerce.number().min(0).optional().nullable(),
@@ -207,6 +208,7 @@ export async function POST(req: Request) {
         pixReceiverName: pixReceiverName || user.name,
         minPayingAge,
         enableBbq,
+        eventType: parsed.data.eventType || (enableBbq ? "CHURRASCO" : "ESPORTIVO"),
         creationMode,
         estimatedAttendees: estimatedAttendees ?? null,
         estimatedPayingAttendees: estimatedPayingAttendees ?? null,
@@ -226,7 +228,7 @@ export async function POST(req: Request) {
             category: c.category || "ACOMODACAO",
           })),
         } : undefined,
-        bbqConfig: {
+        bbqConfig: enableBbq ? {
           create: {
             daysCount,
             meatGramsMale: 450,
@@ -236,7 +238,7 @@ export async function POST(req: Request) {
             juiceMlPerPerson: 500,
             waterMlPerPerson: 500,
           },
-        },
+        } : undefined,
       },
     });
 

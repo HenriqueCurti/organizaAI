@@ -55,6 +55,8 @@ model Event {
   pixCity         String?       @default("BRASILIA")
   minPayingAge             Int           @default(12) // Idade mínima para pagar (padrão 12)
   enableBbq                Boolean       @default(true)
+  eventType                String        @default("CHURRASCO") // CHURRASCO, ESPORTIVO, OUTRO
+  teamsData                String?       // JSON dos times sorteados
   creationMode             String        @default("DETAILED") // QUICK, DETAILED
   status                   String        @default("OPEN") // OPEN, CLOSED, COMPLETED
   estimatedAttendees       Int?          // Previsão total de participantes (ex: 50)

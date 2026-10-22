@@ -55,6 +55,8 @@ interface EventDetail {
   totalPayingParticipants: number;
   totalExemptParticipants: number;
   costPerQuota: number;
+  eventType?: string;
+  teamsData?: string | null;
   costs: Cost[];
   families: Family[];
 }
@@ -377,6 +379,50 @@ export default function RelatorioEventoPage({
               )}
             </div>
           </section>
+
+          {/* Sorteio dos Times (se houver) */}
+          {event.teamsData && (() => {
+            try {
+              const parsedTeams = JSON.parse(event.teamsData);
+              if (!parsedTeams?.teams || parsedTeams.teams.length === 0) return null;
+              return (
+                <section className="mt-8 pt-8 border-t border-gray-200">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                      <span>⚽</span>
+                      <span>Escalação dos Times Sorteados</span>
+                    </h2>
+                    <span className="text-xs text-gray-500">
+                      {parsedTeams.teams.length} equipes ({parsedTeams.playersPerTeam} jogadores por time)
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {parsedTeams.teams.map((team: any) => (
+                      <div key={team.id} className="border border-gray-200 rounded-lg p-4 bg-gray-50/50">
+                        <div className="flex justify-between items-center pb-2 mb-2 border-b border-gray-200">
+                          <span className="font-bold text-sm text-gray-900">{team.name}</span>
+                          <span className="text-xs text-gray-500">{team.members.length} jogadores</span>
+                        </div>
+                        <ul className="text-xs space-y-1 text-gray-700">
+                          {team.members.map((m: any, mIdx: number) => (
+                            <li key={m.id || mIdx} className="flex justify-between">
+                              <span>{mIdx + 1}. {m.name}</span>
+                              {m.paymentStatus === "PAID" && (
+                                <span className="text-[10px] text-emerald-600 font-semibold">Pago</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            } catch {
+              return null;
+            }
+          })()}
 
         </div>
         

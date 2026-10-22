@@ -44,6 +44,8 @@ interface EventItem {
   totalCost: number;
   totalParticipants: number;
   payingParticipants: number;
+  eventType?: string;
+  teamsData?: string | null;
 }
 
 export default function DashboardPage() {
@@ -447,15 +449,27 @@ function EventCard({
     >
       <div>
         <div className="flex items-start justify-between gap-2 mb-3">
-          <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-              event.isPast
-                ? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-            }`}
-          >
-            {event.isPast ? "Finalizado" : "Confirmado"}
-          </span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                event.isPast
+                  ? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                  : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              }`}
+            >
+              {event.isPast ? "Finalizado" : "Confirmado"}
+            </span>
+
+            {event.eventType === "ESPORTIVO" ? (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                ⚽ Esportivo
+              </span>
+            ) : (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                🍖 Churrasco
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400 font-medium">

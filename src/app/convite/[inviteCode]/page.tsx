@@ -39,6 +39,8 @@ interface PublicEvent {
   longitude?: number | null;
   minPayingAge: number;
   enableBbq: boolean;
+  eventType?: string;
+  teamsData?: string | null;
   status: "OPEN" | "CLOSED" | "COMPLETED";
   isClosed?: boolean;
   paymentsEnabled?: boolean;
@@ -296,6 +298,16 @@ export default function PublicInvitePage({
         {/* Cabeçalho do Convite */}
         <div className="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center gap-2">
+            {event.eventType === "ESPORTIVO" ? (
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 flex items-center gap-1">
+                ⚽ Evento Esportivo
+              </span>
+            ) : (
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 flex items-center gap-1">
+                🍖 Confraternização
+              </span>
+            )}
+
             {event.isClosed ? (
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 flex items-center gap-1">
                 <Lock className="w-3.5 h-3.5" />
@@ -371,11 +383,50 @@ export default function PublicInvitePage({
               </span>
               <span className="text-emerald-700 dark:text-emerald-300/80 leading-relaxed block mt-0.5">
                 {event.isClosed
-                  ? `As confirmações foram encerradas e a cota foi fixada em R$ ${event.estimatedCostPerQuota.toFixed(2)} (${event.minPayingAge}+ anos pagam).`
+                  ? `As confirmações foram encerradas e a cota foi fixada em R$ ${event.estimatedCostPerQuota.toFixed(2)}${event.eventType === "ESPORTIVO" ? " por jogador." : ` (${event.minPayingAge}+ anos pagam).`}`
+                  : event.eventType === "ESPORTIVO"
+                  ? "Valor estimado do rateio da quadra/campo e custos da partida por jogador. O valor final exato e a chave Pix serão liberados assim que o organizador fechar a lista!"
                   : `Valor estimado para o rateio. Pessoas com ${event.minPayingAge} anos ou mais entram no rateio (crianças são isentas). O valor final exato e a chave Pix serão liberados assim que o organizador fechar a lista!`}
               </span>
             </div>
           </div>
+
+          {/* Times Sorteados (se já realizados pelo organizador) */}
+          {event.teamsData && (() => {
+            try {
+              const parsedTeams = JSON.parse(event.teamsData);
+              if (!parsedTeams?.teams || parsedTeams.teams.length === 0) return null;
+              return (
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 text-left">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">⚽</span>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      Times Já Sorteados ({parsedTeams.teams.length} equipes)
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {parsedTeams.teams.map((t: any) => (
+                      <div key={t.id} className="p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white">{t.name}</span>
+                          <span className="text-[10px] text-slate-400 font-semibold">{t.members.length} jog.</span>
+                        </div>
+                        <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
+                          {t.members.map((m: any, mIdx: number) => (
+                            <li key={m.id || mIdx} className="truncate">
+                              {mIdx + 1}. {m.name}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            } catch {
+              return null;
+            }
+          })()}
         </div>
 
         {/* Tela de Sucesso após Envio */}

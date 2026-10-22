@@ -19,6 +19,8 @@ const updateEventSchema = z.object({
   pixCity: z.string().optional().nullable(),
   minPayingAge: z.coerce.number().min(0).optional(),
   enableBbq: z.boolean().optional(),
+  eventType: z.enum(["CHURRASCO", "ESPORTIVO", "OUTRO"]).optional(),
+  teamsData: z.string().optional().nullable(),
   creationMode: z.enum(["QUICK", "DETAILED"]).optional(),
   status: z.enum(["OPEN", "CLOSED", "COMPLETED"]).optional(),
   estimatedAttendees: z.coerce.number().min(1).optional().nullable(),

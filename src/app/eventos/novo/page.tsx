@@ -22,6 +22,7 @@ import {
   ExternalLink,
   LocateFixed,
   Search,
+  Trophy,
 } from "lucide-react";
 import { parseLocationInput, getGoogleMapsUrl } from "@/lib/maps";
 
@@ -62,6 +63,7 @@ export default function NewEventPage() {
     longitude: null as number | null,
     minPayingAge: 12,
     enableBbq: true,
+    eventType: "CHURRASCO" as "CHURRASCO" | "ESPORTIVO",
     pixKeyType: "CPF",
     pixKey: "",
     pixReceiverName: "",
@@ -233,8 +235,100 @@ export default function NewEventPage() {
               Criar Novo Evento
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Escolha a forma mais conveniente para criar sua confraternização.
+              Escolha o formato e a forma mais conveniente para criar seu evento.
             </p>
+          </div>
+
+          {/* Seletor do Tipo de Evento (Mobile-First Cards) */}
+          <div className="mb-6 space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Qual o Formato do Evento?
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    eventType: "CHURRASCO",
+                    enableBbq: true,
+                    minPayingAge: 12,
+                  }));
+                  if (initialCosts.some((c) => c.name.includes("Quadra") || c.name.includes("Bolas"))) {
+                    setInitialCosts([
+                      { id: "1", name: "Aluguel da Chácara / Rancho", amount: "3500", category: "ACOMODACAO" },
+                      { id: "2", name: "Bebidas e Suprimentos", amount: "1500", category: "ALIMENTACAO" },
+                    ]);
+                    setEstimatedAttendees("50");
+                    setEstimatedPayingAttendees("35");
+                  }
+                }}
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3.5 ${
+                  formData.eventType === "CHURRASCO"
+                    ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 ring-2 ring-emerald-500/20"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
+              >
+                <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+                  <Flame className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block">
+                      Churrasco & Social
+                    </span>
+                    {formData.eventType === "CHURRASCO" && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    Com <strong>Churrascômetro</strong> automático para cálculo de carnes e bebidas por faixa etária.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    eventType: "ESPORTIVO",
+                    enableBbq: false,
+                    minPayingAge: 0,
+                  }));
+                  if (initialCosts.some((c) => c.name.includes("Chácara") || c.name.includes("Rancho"))) {
+                    setInitialCosts([
+                      { id: "1", name: "Aluguel da Quadra / Campo", amount: "250", category: "ACOMODACAO" },
+                      { id: "2", name: "Bolas e Coletes", amount: "50", category: "OUTROS" },
+                    ]);
+                    setEstimatedAttendees("18");
+                    setEstimatedPayingAttendees("18");
+                  }
+                }}
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3.5 ${
+                  formData.eventType === "ESPORTIVO"
+                    ? "border-blue-500 bg-blue-50/70 dark:bg-blue-950/30 ring-2 ring-blue-500/20"
+                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700"
+                }`}
+              >
+                <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block">
+                      Evento Esportivo / Futebol
+                    </span>
+                    {formData.eventType === "ESPORTIVO" && (
+                      <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+                    )}
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    Substitui o churrasco pelo <strong>Sorteador de Times aleatório</strong> e rateio da quadra/campo.
+                  </p>
+                </div>
+              </button>
+            </div>
           </div>
 
           {/* Seletor de Modo (Mobile-First Switcher) */}
@@ -292,7 +386,11 @@ export default function NewEventPage() {
                   required
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Ex: Rancho de Fim de Ano 2026"
+                  placeholder={
+                    formData.eventType === "ESPORTIVO"
+                      ? "Ex: Futebol de Quarta-feira, Pelada dos Amigos"
+                      : "Ex: Rancho de Fim de Ano 2026"
+                  }
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
                 />
               </div>
@@ -330,7 +428,9 @@ export default function NewEventPage() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Nome do Local / Chácara (Opcional)
+                      {formData.eventType === "ESPORTIVO"
+                        ? "Nome da Quadra / Campo (Opcional)"
+                        : "Nome do Local / Chácara (Opcional)"}
                     </label>
                     <button
                       type="button"
@@ -350,7 +450,11 @@ export default function NewEventPage() {
                       type="text"
                       value={formData.locationName}
                       onChange={(e) => setFormData({ ...formData, locationName: e.target.value })}
-                      placeholder="Ex: Rancho Recanto dos Pássaros - Rifaina, SP"
+                      placeholder={
+                        formData.eventType === "ESPORTIVO"
+                          ? "Ex: Arena Gol de Placa - Quadra Society 2"
+                          : "Ex: Rancho Recanto dos Pássaros - Rifaina, SP"
+                      }
                       className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
                     />
                   </div>
@@ -595,53 +699,73 @@ export default function NewEventPage() {
             {mode === "DETAILED" && (
               <div className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
                 <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  2. Regras de Rateio & Churrasco
+                  {formData.eventType === "ESPORTIVO"
+                    ? "2. Regras do Evento Esportivo & Sorteio de Times"
+                    : "2. Regras de Rateio & Churrasco"}
                 </h2>
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                        Idade Mínima para Pagamento da Cota
-                      </label>
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                        {formData.minPayingAge} anos
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                      Participantes com idade menor que essa serão classificados como isentos de custo.
-                    </p>
-                    <input
-                      type="number"
-                      min={0}
-                      max={25}
-                      value={formData.minPayingAge}
-                      onChange={(e) =>
-                        setFormData({ ...formData, minPayingAge: parseInt(e.target.value) || 0 })
-                      }
-                      className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm"
-                    />
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Flame className="w-5 h-5 text-amber-500" />
-                      <div>
+                  {formData.eventType === "ESPORTIVO" ? (
+                    <div className="flex items-start gap-3">
+                      <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0">
+                        <Trophy className="w-5 h-5" />
+                      </div>
+                      <div className="space-y-1">
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                          Ativar Churrascômetro
+                          Sorteador de Times Equilibrados e Aleatórios
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Calcula automaticamente carnes e refrigerantes/sucos
-                        </span>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                          O sistema contará com o recurso de divisão automática dos times. O organizador escolhe a quantidade de jogadores por time (ex: 5 por equipe) e o sistema sorteia de forma justa e rápida, eliminando a dor da tradicional "bilinha".
+                        </p>
                       </div>
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={formData.enableBbq}
-                      onChange={(e) => setFormData({ ...formData, enableBbq: e.target.checked })}
-                      className="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
-                    />
-                  </div>
+                  ) : (
+                    <>
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Idade Mínima para Pagamento da Cota
+                          </label>
+                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
+                            {formData.minPayingAge} anos
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
+                          Participantes com idade menor que essa serão classificados como isentos de custo.
+                        </p>
+                        <input
+                          type="number"
+                          min={0}
+                          max={25}
+                          value={formData.minPayingAge}
+                          onChange={(e) =>
+                            setFormData({ ...formData, minPayingAge: parseInt(e.target.value) || 0 })
+                          }
+                          className="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm"
+                        />
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Flame className="w-5 h-5 text-amber-500" />
+                          <div>
+                            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
+                              Ativar Churrascômetro
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Calcula automaticamente carnes e refrigerantes/sucos
+                            </span>
+                          </div>
+                        </div>
+                        <input
+                          type="checkbox"
+                          checked={formData.enableBbq}
+                          onChange={(e) => setFormData({ ...formData, enableBbq: e.target.checked })}
+                          className="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             )}

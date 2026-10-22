@@ -38,9 +38,11 @@ import {
   LocateFixed,
   Search,
   Eye,
+  Trophy,
 } from "lucide-react";
 import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
 import { getGoogleMapsUrl, parseLocationInput } from "@/lib/maps";
+import { SportsTeamGenerator } from "@/components/sports-team-generator";
 
 interface Member {
   id: string;
@@ -118,6 +120,8 @@ interface EventDetail {
   longitude?: number | null;
   minPayingAge: number;
   enableBbq: boolean;
+  eventType?: string;
+  teamsData?: string | null;
   status: "OPEN" | "CLOSED" | "COMPLETED";
   isClosed?: boolean;
   paymentsEnabled?: boolean;
@@ -156,7 +160,7 @@ export default function EventDetailPage({
   const router = useRouter();
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"rateio" | "custos" | "churrasco" | "pix" | "organizadores" | "viewRequests">("rateio");
+  const [activeTab, setActiveTab] = useState<"rateio" | "custos" | "churrasco" | "times" | "pix" | "organizadores" | "viewRequests">("rateio");
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedViewLink, setCopiedViewLink] = useState(false);
   const [copiedPix, setCopiedPix] = useState(false);
@@ -217,6 +221,8 @@ export default function EventDetailPage({
     locationUrl: "",
     latitude: null as number | null,
     longitude: null as number | null,
+    eventType: "CHURRASCO",
+    enableBbq: true,
   });
   const [rawEditLocationInput, setRawEditLocationInput] = useState("");
   const [isGettingEditGps, setIsGettingEditGps] = useState(false);
@@ -778,6 +784,8 @@ export default function EventDetailPage({
       locationUrl: event.locationUrl || "",
       latitude: event.latitude ?? null,
       longitude: event.longitude ?? null,
+      eventType: event.eventType || "CHURRASCO",
+      enableBbq: event.enableBbq ?? true,
     });
     setRawEditLocationInput(
       event.locationUrl ||
@@ -861,6 +869,8 @@ export default function EventDetailPage({
           locationUrl: editEventForm.locationUrl.trim() || null,
           latitude: editEventForm.latitude,
           longitude: editEventForm.longitude,
+          eventType: editEventForm.eventType,
+          enableBbq: editEventForm.enableBbq,
         }),
       });
       const data = await res.json();
@@ -1219,6 +1229,16 @@ export default function EventDetailPage({
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
+                {event.eventType === "ESPORTIVO" ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 inline-flex items-center gap-1">
+                    ⚽ Evento Esportivo
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 inline-flex items-center gap-1">
+                    🍖 Churrasco
+                  </span>
+                )}
+
                 {/* Badge de Status do Evento */}
                 {event.status === "CLOSED" ? (
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 inline-flex items-center gap-1">
@@ -1368,10 +1388,12 @@ export default function EventDetailPage({
 
             <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50">
               <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                Famílias Cadastradas
+                {event.eventType === "ESPORTIVO" ? "Jogadores Confirmados" : "Famílias Cadastradas"}
               </span>
               <span className="text-base sm:text-xl font-bold text-slate-900 dark:text-white mt-1 block">
-                {event.families.length} famílias
+                {event.eventType === "ESPORTIVO"
+                  ? `${event.families.flatMap((f) => f.members).length} jogadores`
+                  : `${event.families.length} famílias`}
               </span>
               <span className="text-[10px] sm:text-[11px] text-slate-400">
                 {event.families.filter((f) => f.paymentStatus === "PAID").length} quitadas | {event.families.filter((f) => f.paymentStatus === "PARTIAL").length} parciais
@@ -1491,7 +1513,9 @@ export default function EventDetailPage({
             }`}
           >
             <Users className="w-4 h-4" />
-            Famílias & Rateio ({event.families.length})
+            {event.eventType === "ESPORTIVO"
+              ? `Jogadores & Rateio (${event.families.flatMap((f) => f.members).length})`
+              : `Famílias & Rateio (${event.families.length})`}
           </button>
 
           <button
@@ -1505,6 +1529,20 @@ export default function EventDetailPage({
             <Receipt className="w-4 h-4" />
             Despesas & Custos ({event.costs.length})
           </button>
+
+          {(event.eventType === "ESPORTIVO" || Boolean(event.teamsData)) && (
+            <button
+              onClick={() => setActiveTab("times")}
+              className={`flex items-center gap-2 px-3.5 sm:px-4 py-3 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap shrink-0 transition-colors ${
+                activeTab === "times"
+                  ? "border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400"
+                  : "border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+              }`}
+            >
+              <Trophy className="w-4 h-4 text-amber-500" />
+              Sorteador de Times
+            </button>
+          )}
 
           {event.enableBbq && (
             <button
@@ -2283,6 +2321,52 @@ export default function EventDetailPage({
               </div>
             )}
           </div>
+        )}
+
+        {/* ========================================================
+            ABA: SORTEADOR DE TIMES (EVENTO ESPORTIVO)
+            ======================================================== */}
+        {activeTab === "times" && (
+          <SportsTeamGenerator
+            eventId={event.id}
+            eventTitle={event.title}
+            eventDate={new Date(event.startDate).toLocaleDateString("pt-BR", {
+              weekday: "short",
+              day: "2-digit",
+              month: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+            eventLocation={event.locationName}
+            costPerQuota={event.costPerQuota}
+            pixKey={event.pixKey}
+            pixReceiverName={event.pixReceiverName}
+            canEdit={event.canEdit}
+            initialPlayers={event.families.flatMap((f) =>
+              f.members.map((m) => ({
+                id: m.id,
+                name: m.name,
+                gender: m.gender,
+                age: m.age,
+                isPaying: m.isPaying,
+                familyName: f.familyName,
+                paymentStatus: f.paymentStatus,
+              }))
+            )}
+            initialTeamsData={(() => {
+              if (!event.teamsData) return null;
+              try {
+                return JSON.parse(event.teamsData);
+              } catch {
+                return null;
+              }
+            })()}
+            onTeamsSaved={(data) => {
+              setEvent((prev) =>
+                prev ? { ...prev, teamsData: JSON.stringify(data) } : prev
+              );
+            }}
+          />
         )}
 
         {/* ========================================================
@@ -3291,6 +3375,48 @@ export default function EventDetailPage({
               )}
 
               <form onSubmit={handleSaveEditEvent} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Tipo de Evento
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditEventForm({
+                          ...editEventForm,
+                          eventType: "CHURRASCO",
+                          enableBbq: true,
+                        })
+                      }
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        editEventForm.eventType === "CHURRASCO"
+                          ? "border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      <span>🍖 Churrasco</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditEventForm({
+                          ...editEventForm,
+                          eventType: "ESPORTIVO",
+                          enableBbq: false,
+                        })
+                      }
+                      className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        editEventForm.eventType === "ESPORTIVO"
+                          ? "border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      <span>⚽ Esportivo / Times</span>
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Título do Evento *
