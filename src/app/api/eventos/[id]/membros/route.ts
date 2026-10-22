@@ -22,10 +22,10 @@ export async function GET(
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     include: {
-      creator: { select: { id: true, name: true, email: true } },
+      creator: { select: { id: true, name: true, email: true, image: true } },
       members: {
         include: {
-          user: { select: { id: true, name: true, email: true } },
+          user: { select: { id: true, name: true, email: true, image: true } },
         },
       },
     },
@@ -121,7 +121,7 @@ export async function POST(
         canEdit,
       },
       include: {
-        user: { select: { id: true, name: true, email: true } },
+        user: { select: { id: true, name: true, email: true, image: true } },
       },
     });
 

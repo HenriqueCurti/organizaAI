@@ -25,7 +25,7 @@ export async function GET(
     where: { eventId: id },
     include: {
       user: {
-        select: { name: true, email: true },
+        select: { name: true, email: true, image: true },
       },
     },
     orderBy: { createdAt: "desc" },

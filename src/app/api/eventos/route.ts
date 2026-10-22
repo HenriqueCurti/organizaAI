@@ -69,7 +69,7 @@ export async function GET(req: Request) {
     skip,
     take: limit,
     include: {
-      creator: { select: { id: true, name: true, email: true } },
+      creator: { select: { id: true, name: true, email: true, image: true } },
       members: { where: { userId: user.id } },
       costs: true,
       families: {

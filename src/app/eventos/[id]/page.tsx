@@ -102,6 +102,7 @@ interface EventMemberInfo {
     id: string;
     name: string;
     email: string;
+    image?: string | null;
   };
 }
 
@@ -2472,9 +2473,13 @@ export default function EventDetailPage({
                           className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center text-xs shrink-0">
-                              {m.user.name.charAt(0).toUpperCase()}
-                            </div>
+                            {m.user.image ? (
+                              <img src={m.user.image} alt={m.user.name} className="w-8 h-8 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                            ) : (
+                              <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center text-xs shrink-0">
+                                {m.user.name.charAt(0).toUpperCase()}
+                              </div>
+                            )}
                             <div className="min-w-0">
                               <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                                 {m.user.name}
@@ -2636,9 +2641,13 @@ export default function EventDetailPage({
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold flex items-center justify-center text-xs shrink-0">
-                          {r.user.name.charAt(0).toUpperCase()}
-                        </div>
+                        {r.user.image ? (
+                          <img src={r.user.image} alt={r.user.name} className="w-8 h-8 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />
+                        ) : (
+                          <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold flex items-center justify-center text-xs shrink-0">
+                            {r.user.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                         <div className="min-w-0">
                           <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                             {r.user.name}

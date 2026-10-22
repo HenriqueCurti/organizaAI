@@ -26,6 +26,7 @@ interface UserInfo {
   id: string;
   name: string;
   email: string;
+  image?: string | null;
 }
 
 export function Navbar() {
@@ -195,12 +196,22 @@ export function Navbar() {
                       </Link>
 
                       <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
-                        <div
-                          title={user.name}
-                          className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-700 shrink-0"
-                        >
-                          {user.name.charAt(0).toUpperCase()}
-                        </div>
+                        {user.image ? (
+                          <img
+                            src={user.image}
+                            alt={user.name}
+                            title={user.name}
+                            className="w-8 h-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <div
+                            title={user.name}
+                            className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-700 shrink-0"
+                          >
+                            {user.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                         <button
                           onClick={handleLogout}
                           disabled={loggingOut}
@@ -305,9 +316,18 @@ export function Navbar() {
           {/* User Profile Card (if logged in) */}
           {!loading && user && (
             <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 dark:from-emerald-950/30 dark:to-slate-900 border border-emerald-100 dark:border-emerald-900/50 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
+              {user.image ? (
+                <img
+                  src={user.image}
+                  alt={user.name}
+                  className="w-10 h-10 rounded-xl object-cover border border-emerald-200 dark:border-emerald-800 shrink-0"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-slate-900 dark:text-white truncate">
                   {user.name}

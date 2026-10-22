@@ -16,7 +16,7 @@ export async function sendEmail({ to, subject, html }: SendEmailOptions) {
 
   try {
     const { data, error } = await resend.emails.send({
-      from: "Organiza.AI <onboarding@resend.dev>", // Endereço padrão de teste do Resend
+      from: process.env.EMAIL_FROM || "Organiza.AI <onboarding@resend.dev>", // Endereço padrão de teste do Resend
       to,
       subject,
       html,

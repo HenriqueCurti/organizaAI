@@ -45,7 +45,7 @@ export async function PUT(
       where: { id: memberId, eventId },
       data: parsed.data,
       include: {
-        user: { select: { id: true, name: true, email: true } },
+        user: { select: { id: true, name: true, email: true, image: true } },
       },
     });
 
