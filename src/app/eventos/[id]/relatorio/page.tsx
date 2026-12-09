@@ -147,6 +147,15 @@ export default function RelatorioEventoPage({
     });
   };
 
+  const totalFamiliesQuota = event.families.reduce(
+    (sum, family) => sum + (family.familyTotalCost || 0),
+    0
+  );
+  const totalFamiliesPaid = event.families.reduce(
+    (sum, family) => sum + (family.familyTotalPaid || 0),
+    0
+  );
+
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
       {/* Barra de Controles (Escondida na impressão) */}
@@ -221,7 +230,7 @@ export default function RelatorioEventoPage({
               </div>
               <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
                 <p className="text-sm text-gray-500 font-medium mb-1">Valor da Cota</p>
-                <p className="text-xl font-bold text-primary">{formatCurrency(event.costPerQuota)}</p>
+                <p className="text-xl font-bold text-gray-900">{formatCurrency(event.costPerQuota)}</p>
               </div>
               <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 text-center">
                 <p className="text-sm text-gray-500 font-medium mb-1">Pagantes</p>
@@ -319,14 +328,21 @@ export default function RelatorioEventoPage({
                       <p className="text-xs text-gray-500 mt-0.5">Resp: {family.responsibleName}</p>
                     </div>
                     
-                    <div className="flex items-center gap-4 text-sm bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm">
+                    <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-4 print:flex print:items-center print:gap-4 text-xs sm:text-sm bg-white px-3 sm:px-4 py-2 rounded-lg border border-gray-100 shadow-sm">
                       <div className="text-center">
-                        <span className="block text-xs text-gray-500">Cota Total</span>
+                        <span className="block text-[11px] sm:text-xs text-gray-500">Cota Total</span>
                         <span className="font-bold text-gray-900">{formatCurrency(family.familyTotalCost)}</span>
                       </div>
-                      <div className="w-px h-8 bg-gray-200"></div>
+                      <div className="hidden sm:block print:block w-px h-8 bg-gray-200"></div>
                       <div className="text-center">
-                        <span className="block text-xs text-gray-500">Status</span>
+                        <span className="block text-[11px] sm:text-xs text-gray-500">Valor Pago</span>
+                        <span className={`font-bold ${(family.familyTotalPaid || 0) > 0 ? 'text-green-600' : 'text-gray-700'}`}>
+                          {formatCurrency(family.familyTotalPaid || 0)}
+                        </span>
+                      </div>
+                      <div className="hidden sm:block print:block w-px h-8 bg-gray-200"></div>
+                      <div className="text-center">
+                        <span className="block text-[11px] sm:text-xs text-gray-500">Status</span>
                         <span className={`font-bold ${
                           family.paymentStatus === 'PAID' ? 'text-green-600' :
                           family.paymentStatus === 'PARTIAL' ? 'text-orange-500' :
@@ -423,6 +439,24 @@ export default function RelatorioEventoPage({
               return null;
             }
           })()}
+
+          {/* Totais Finais (Cota e Pago) */}
+          <section className="break-inside-avoid pt-6 border-t-2 border-gray-200">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+              <DollarSign className="w-5 h-5 mr-2 text-primary" />
+              Totais Gerais (Cota e Pago)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4">
+              <div className="bg-gray-50 rounded-xl p-4 border border-gray-200 flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-600">Total em Cota</span>
+                <span className="text-xl font-bold text-gray-900">{formatCurrency(totalFamiliesQuota)}</span>
+              </div>
+              <div className="bg-green-50/70 rounded-xl p-4 border border-green-200 flex items-center justify-between">
+                <span className="text-sm font-medium text-green-800">Total Pago</span>
+                <span className="text-xl font-bold text-green-700">{formatCurrency(totalFamiliesPaid)}</span>
+              </div>
+            </div>
+          </section>
 
         </div>
         
